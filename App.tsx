@@ -1,20 +1,46 @@
+import { useEffect } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { enableScreens } from 'react-native-screens';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+
+import { initDB } from './sqlite/db/initdb';
+import UsersScreen from './screens/UsersScreen';
+import NotesScreen from './screens/NotesScreen';
+
+enableScreens();
+
+const Tab = createBottomTabNavigator();
 
 export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
-}
+    useEffect(() => {
+        initDB();
+    }, []);
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+    return (
+        <SafeAreaProvider>
+        <NavigationContainer>
+            <Tab.Navigator
+                screenOptions={{
+                    tabBarActiveTintColor: '#4CAF50',
+                    tabBarInactiveTintColor: '#888',
+                    headerShown: true,
+                }}
+            >
+                <Tab.Screen
+                    name="Usuarios"
+                    component={UsersScreen}
+                    options={{ title: 'Usuarios' }}
+                />
+                <Tab.Screen
+                    name="Notas"
+                    component={NotesScreen}
+                    options={{ title: 'Notas' }}
+                />
+            </Tab.Navigator>
+            <StatusBar style="auto" />
+        </NavigationContainer>
+        </SafeAreaProvider>
+    );
+}
